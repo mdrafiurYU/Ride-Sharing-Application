@@ -1,0 +1,99 @@
+version: '3.8'
+
+services:
+  # API Gateway
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "8080:8080"
+    networks:
+      - ride-sharing-network
+    depends_on:
+      - user-service
+      - ride-service
+      - location-service
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+
+  # User Service
+  user-service:
+    build: ./user-service
+    ports:
+      - "8081:8081"
+    networks:
+      - ride-sharing-network
+    depends_on:
+      - user-db
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+
+  # User Database (PostgreSQL)
+  user-db:
+    image: postgres:15
+    environment:
+      - POSTGRES_DB=userdb
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    networks:
+      - ride-sharing-network
+    volumes:
+      - user_data:/var/lib/postgresql/data
+
+  # Ride Service
+  ride-service:
+    build: ./ride-service
+    ports:
+      - "8082:8082"
+    networks:
+      - ride-sharing-network
+    depends_on:
+      - ride-db
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+
+  # Ride Database (MongoDB)
+  ride-db:
+    image: mongo:6.0
+    ports:
+      - "27017:27017"
+    networks:
+      - ride-sharing-network
+    volumes:
+      - ride_data:/data/db
+
+  # Location Service
+  location-service:
+    build: ./location-service
+    ports:
+      - "8083:8083"
+    networks:
+      - ride-sharing-network
+    depends_on:
+      - location-db
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+
+  # Location Database (Neo4j)
+  location-db:
+    image: neo4j:5.0
+    environment:
+      - NEO4J_AUTH=neo4j/password
+      - NEO4J_PLUGINS=["apoc"]
+    ports:
+      - "7474:7474"
+      - "7687:7687"
+    networks:
+      - ride-sharing-network
+    volumes:
+      - location_data:/data
+
+networks:
+  ride-sharing-network:
+    driver: bridge
+
+volumes:
+  user_data:
+  ride_data:
+  location_data:

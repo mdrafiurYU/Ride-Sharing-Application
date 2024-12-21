@@ -1,0 +1,14 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: ride-service
+  data:
+    mongodb:
+      uri: mongodb://ride-db:27017/ridedb
+      auto-index-creation: true
+
+logging:
+  level:
+    com.ridesharring: DEBUG
